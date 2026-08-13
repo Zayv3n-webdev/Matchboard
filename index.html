@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matchboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body class="dark-theme">
+    <!-- Navbar -->
+    <div class="navbar">
+        <nav>
+            <div class="logo">
+                <img src="assets/icons/logo.svg" height="30px" alt="Logo" onerror="this.style.display='none'">
+            </div>
+            <div class="text-center fs-5">
+                <h4>MATCHBOARD</h4>
+            </div>
+
+            <div class="nav-tool">
+                <div class="clear-btn" id="clear-all-btn" title="Clear All">
+                    <p>Clear</p>
+                </div>
+                <div class="tools">
+                    <img src="assets/icons/undo.svg" height="30px" alt="Undo" id="undo-btn" title="Undo (Ctrl+Z)">
+                    <img src="assets/icons/redo.svg" height="30px" alt="Redo" id="redo-btn" title="Redo (Ctrl+Y)">
+                    <img src="assets/icons/download.svg" height="30px" alt="Download SVG" id="export-svg-btn" title="Export SVG">
+                    <img src="assets/icons/export-image.svg" height="30px" alt="Export PNG" id="export-png-btn" title="Export PNG">
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Workspace Container -->
+    <div class="main-container">
+        <!-- Left Toolbar -->
+        <div class="left-bar">
+            <div class="tool-bar">
+                <div class="move tool-item active" data-tool="move" title="Move Player / Marker">
+                    <img src="assets/icons/move.svg" height="25px" alt="Move">
+                </div>
+                <div class="erase tool-item" data-tool="erase" title="Eraser">
+                    <img src="assets/icons/eraser.svg" height="25px" alt="Eraser">
+                </div>
+            </div>
+
+            <div class="tool-bar2">
+                <div class="cone tool-item" data-tool="cone" title="Cone">
+                    <img src="assets/icons/cone.svg" height="25px" alt="Cone">
+                </div>
+                <div class="text tool-item" data-tool="text" title="Text Note">
+                    <img src="assets/icons/text.svg" height="25px" alt="Text">
+                </div>
+            </div>
+
+            <div class="tool-bar3">
+                <div class="arrow tool-item" data-tool="straight-arrow" title="Straight Arrow">
+                    <img src="assets/icons/arrow.svg" height="25px" alt="Arrow">
+                </div>
+                <div class="arrow tool-item" data-tool="run-arrow" title="Run / Curved Arrow">
+                    <img src="assets/icons/arrow-run.svg" height="25px" alt="Arrow Run">
+                </div>
+                <div class="arrow tool-item" data-tool="pass-arrow" title="Pass Arrow">
+                    <img src="assets/icons/arrow-pass.svg" height="25px" alt="Arrow Pass">
+                </div>
+                <div class="arrow tool-item" data-tool="press-arrow" title="Pressing Arrow">
+                    <img src="assets/icons/arrow-press.svg" height="25px" alt="Arrow Press">
+                </div>
+                <div class="line tool-item" data-tool="line" title="Line">
+                    <img src="assets/icons/line.svg" height="25px" alt="Line">
+                </div>
+                <div class="link tool-item" data-tool="link-teammates" title="Link Teammates">
+                    <img src="assets/icons/link.svg" height="25px" alt="Link">
+                </div>
+                <div class="find tool-item" data-tool="passing-path" title="Passing Path (BFS)">
+                    <img src="assets/icons/path-find.svg" height="25px" alt="Find Path">
+                </div>
+            </div>
+
+            <div class="tool-bar4">
+                <div class="zoom-in tool-action" id="zoom-in-btn" title="Zoom In">
+                    <img src="assets/icons/zoom-in.svg" height="25px" alt="Zoom In">
+                </div>
+                <div class="zoom-out tool-action" id="zoom-out-btn" title="Zoom Out">
+                    <img src="assets/icons/zoom-out.svg" height="25px" alt="Zoom Out">
+                </div>
+                <div class="theme tool-action" id="theme-toggle-btn" title="Switch to Light Mode" aria-label="Switch to Light Mode" aria-pressed="false">
+                    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/>
+                    </svg>
+                    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+                    </svg>
+                    <span id="theme-mode-label" class="sr-only">DARK</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pitch Area -->
+        <div class="pitch-container" id="pitch-container">
+            <div class="home-formation">
+                <h4>HOME</h4>
+                <select id="home-formation-select">
+                    <option value="">Choose Formation</option>
+                    <option value="4-4-2">4-4-2</option>
+                    <option value="4-3-3">4-3-3</option>
+                    <option value="3-5-2">3-5-2</option>
+                    <option value="4-5-1">4-5-1</option>
+                    <option value="3-4-3">3-4-3</option>
+                    <option value="5-3-2">5-3-2</option>
+                </select>
+            </div>
+
+            <div class="away-formation">
+                <h4>AWAY</h4>
+                <select id="away-formation-select">
+                    <option value="">Choose Formation</option>
+                    <option value="4-4-2">4-4-2</option>
+                    <option value="4-3-3">4-3-3</option>
+                    <option value="3-5-2">3-5-2</option>
+                    <option value="4-5-1">4-5-1</option>
+                    <option value="3-4-3">3-4-3</option>
+                    <option value="5-3-2">5-3-2</option>
+                </select>
+            </div>
+
+            <!-- Interactive Football Pitch SVG & Board Layer -->
+            <div class="pitch-board-wrapper" id="board-wrapper">
+                <svg id="pitch-svg" viewBox="0 0 1050 680" width="100%" height="100%">
+                    <!-- Pitch Background Turf -->
+                    <rect width="1050" height="680" fill="var(--pitch-bg)" rx="8"/>
+                    <!-- Pitch Stripes / Patterns -->
+                    <g fill="var(--pitch-stripe)" opacity="0.15">
+                        <rect x="0" y="0" width="87.5" height="680"/>
+                        <rect x="175" y="0" width="87.5" height="680"/>
+                        <rect x="350" y="0" width="87.5" height="680"/>
+                        <rect x="525" y="0" width="87.5" height="680"/>
+                        <rect x="700" y="0" width="87.5" height="680"/>
+                        <rect x="875" y="0" width="87.5" height="680"/>
+                    </g>
+                    <!-- Boundary & Markings -->
+                    <g stroke="var(--pitch-line)" stroke-width="3" fill="none">
+                        <!-- Outer Boundary -->
+                        <rect x="50" y="50" width="950" height="580" rx="4"/>
+                        <!-- Halfway Line -->
+                        <line x1="525" y1="50" x2="525" y2="630"/>
+                        <!-- Center Circle -->
+                        <circle cx="525" cy="340" r="91.5"/>
+                        <circle cx="525" cy="340" r="3" fill="var(--pitch-line)"/>
+                        <!-- Left Penalty Area -->
+                        <rect x="50" y="185" width="165" height="310"/>
+                        <!-- Left Goal Area -->
+                        <rect x="50" y="260" width="55" height="160"/>
+                        <!-- Left Penalty Spot -->
+                        <circle cx="165" cy="340" r="3" fill="var(--pitch-line)"/>
+                        <!-- Left Arc -->
+                        <path d="M 215 285 A 91.5 91.5 0 0 1 215 395"/>
+                        <!-- Right Penalty Area -->
+                        <rect x="835" y="185" width="165" height="310"/>
+                        <!-- Right Goal Area -->
+                        <rect x="945" y="260" width="55" height="160"/>
+                        <!-- Right Penalty Spot -->
+                        <circle cx="885" cy="340" r="3" fill="var(--pitch-line)"/>
+                        <!-- Right Arc -->
+                        <path d="M 835 285 A 91.5 91.5 0 0 0 835 395"/>
+                        <!-- Corner Arcs -->
+                        <path d="M 50 60 A 10 10 0 0 1 60 50"/>
+                        <path d="M 50 620 A 10 10 0 0 0 60 630"/>
+                        <path d="M 1000 60 A 10 10 0 0 0 990 50"/>
+                        <path d="M 1000 620 A 10 10 0 0 1 990 630"/>
+                    </g>
+                </svg>
+
+                <!-- Dynamic Elements Layer (Players, Ball, Cones, Notes, Arrows, Lines) -->
+                <svg id="elements-svg" viewBox="0 0 1050 680" width="100%" height="100%" style="position:absolute; top:0; left:0; pointer-events:auto;"></svg>
+                <div id="html-elements-layer" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;"></div>
+            </div>
+
+            <!-- Pitch Overlay Controls -->
+            <div class="pitch-zoom-controls">
+                <button id="zoom-in-overlay" title="Zoom In">+</button>
+                <button id="zoom-out-overlay" title="Zoom Out">-</button>
+                <button id="zoom-reset-overlay" title="Reset View">🖵</button>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="right-bar">
+            <!-- Pitch Color -->
+            <div class="sidebar-section">
+                <h4>PITCH COLOR</h4>
+                <div class="color-options" id="pitch-color-options">
+                    <div class="color-circle" style="background: #1a5c38;" data-color="#1a5c38"></div>
+                    <div class="color-circle" style="background: #2c3e50;" data-color="#2c3e50"></div>
+                    <div class="color-circle" style="background: #3f2b96;" data-color="#3f2b96"></div>
+                </div>
+                <input type="color" id="pitch-custom-color" value="#1a5c38" style="width:100%; margin-top:8px; border:none; height:25px; cursor:pointer;">
+            </div>
+
+            <!-- Squad Colors -->
+            <div class="sidebar-section">
+                <h4>SQUAD COLORS</h4>
+                <div class="color-options" id="home-color-options">
+                    <div class="color-circle" style="background: #e74c3c;" data-color="#e74c3c"></div>
+                    <div class="color-circle" style="background: #f1c40f;" data-color="#f1c40f"></div>
+                    <div class="color-circle" style="background: #8e44ad;" data-color="#8e44ad"></div>
+                </div>
+            </div>
+
+            <!-- Away Colors -->
+            <div class="sidebar-section">
+                <h4>AWAY COLORS</h4>
+                <div class="color-options" id="away-color-options">
+                    <div class="color-circle" style="background: #3498db;" data-color="#3498db"></div>
+                    <div class="color-circle" style="background: #e91e63;" data-color="#e91e63"></div>
+                    <div class="color-circle" style="background: #2ecc71;" data-color="#2ecc71"></div>
+                </div>
+            </div>
+
+            <!-- Goalkeeper Color -->
+            <div class="sidebar-section">
+                <h4>GOALKEEPER COLOR</h4>
+                <div class="color-options" id="gk-color-options">
+                    <div class="color-circle" style="background: #e67e22;" data-color="#e67e22"></div>
+                    <div class="color-circle" style="background: #34495e;" data-color="#34495e"></div>
+                    <div class="color-circle" style="background: #1abc9c;" data-color="#1abc9c"></div>
+                </div>
+            </div>
+
+            <!-- Team Roster -->
+            <div class="sidebar-section">
+                <h4>TEAM ROSTER</h4>
+                <div class="roster-tabs">
+                    <button id="roster-home-tab" class="active">HOME</button>
+                    <button id="roster-away-tab">AWAY</button>
+                </div>
+                <div class="roster-list" id="roster-list-container">
+                    <p style="font-size:12px; color:#aaa; text-align:center; padding:10px;">No players yet. Pick a formation above.</p>
+                </div>
+            </div>
+
+            <!-- Selection Panel -->
+            <div class="sidebar-section" id="selection-panel" style="display:none;">
+                <h4>SELECTION</h4>
+                <div id="selection-content">
+                    <div id="selection-player-fields">
+                        <label style="font-size:11px; color:#aaa;">JERSEY NUMBER</label>
+                        <input type="number" id="sel-jersey" style="width:100%; margin-bottom:8px; padding:4px; background:#222; color:#fff; border:1px solid #444;">
+                        <label style="font-size:11px; color:#aaa;">PLAYER NAME</label>
+                        <input type="text" id="sel-name" style="width:100%; margin-bottom:8px; padding:4px; background:#222; color:#fff; border:1px solid #444;">
+                    </div>
+                    <div id="selection-note-fields" style="display:none;">
+                        <label style="font-size:11px; color:#aaa;">NOTE LABEL</label>
+                        <input type="text" id="sel-note-text" style="width:100%; margin-bottom:8px; padding:4px; background:#222; color:#fff; border:1px solid #444;">
+                    </div>
+                    <button id="sel-remove-btn" style="width:100%; background:#c0392b; color:#fff; border:none; padding:6px; cursor:pointer; font-weight:bold; border-radius:4px;">Remove Marker</button>
+                </div>
+            </div>
+
+            <!-- Board Stats -->
+            <div class="sidebar-section">
+                <h4>BOARD STATS</h4>
+                <div class="stats-grid" style="font-size:12px; display:grid; grid-template-columns: 1fr auto; gap:4px; color:#ccc;">
+                    <span>Home players:</span> <span id="stat-home-players">11</span>
+                    <span>Away players:</span> <span id="stat-away-players">11</span>
+                    <span>Cones placed:</span> <span id="stat-cones">0</span>
+                    <span>Arrows drawn:</span> <span id="stat-arrows">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <footer>
+            <p>Tool: <span id="footer-tool">move</span> — <span id="footer-hint">pick a tool to begin</span></p>
+        </footer>
+    </div>
+
+    <script src="assets/js/script.js"></script>
+</body>
+</html>
